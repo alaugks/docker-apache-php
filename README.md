@@ -1,8 +1,10 @@
 # Apache PHP (with XDebug) Docker Image
 
-[![Docker Hub](https://img.shields.io/badge/dockerhub-images-important.svg?logo=Docker)](https://hub.docker.com/r/alaugks/apache-php/tags?ordering=name&name=8.1)
+[![Docker Hub](https://img.shields.io/badge/dockerhub-images-important.svg?logo=Docker)](https://hub.docker.com/r/alaugks/apache-php/tags?ordering=name)
 
-Based on `php:8.1.34-apache`.
+Based on Docker Official Image [`php:<PHPVersion>-apache`](https://hub.docker.com/_/php/).
+
+Not every PHP version is published on Docker Hub. Check out the version branch you need and build the image yourself, see [Local Build Script](#local-build-script). Published tags are listed in [VERSIONS.md](VERSIONS.md), the tag scheme is described in [Versioning](VERSIONS.md#versioning).
 
 ## Table of Contents
 
@@ -10,7 +12,6 @@ Based on `php:8.1.34-apache`.
 - [Build](#build)
   - [Build without XDebug](#build-without-xdebug)
   - [Local Build Script](#local-build-script)
-  - [Release (Docker Hub)](#release-docker-hub)
 - [Docker Compose Example](#docker-compose-example)
   - [Production (without XDebug)](#production-without-xdebug)
   - [Development (with XDebug)](#development-with-xdebug)
@@ -35,8 +36,8 @@ The `Dockerfile` is multi-stage with a shared `base` and two targets:
 
 | Target | Description | Tag |
 |---|---|---|
-| `production` (default) | No XDebug | `<version>` |
-| `xdebug` | `base` + XDebug 3 | `<version>-xdebug` |
+| `production` (default) | No XDebug | `local` |
+| `xdebug` | `base` + XDebug 3 | `local-xdebug` |
 
 ```bash
 docker build --target production -t alaugks/apache-php:local .
@@ -51,28 +52,59 @@ docker compose -f docker-compose.yml up -d --build
 
 ### Local Build Script
 
+The PHP version is defined by the `FROM` line of the [`Dockerfile`](Dockerfile), so check out the matching version branch `<major>.<minor>` first. `--tag` only names the image; replace `<PHPVersion>` with the version of that branch. Without `--tag`, the default tag `local` is used: `alaugks/apache-php:local`, or `alaugks/apache-php:local-xdebug` with `--with-xdebug`.
+
+Clone the repository:
+
 ```bash
-./build-local.sh
-./build-local.sh --tag 8.1.34
-./build-local.sh --tag 8.1.34 --with-xdebug
+git clone https://github.com/alaugks/docker-apache-php.git
 ```
 
-Run `./build-local.sh --help` for all options.
+Change into the project directory:
 
-### Release (Docker Hub)
+```bash
+cd docker-apache-php
+```
 
-The GitHub Actions workflow `Push Image` (manual trigger, `workflow_dispatch`) builds and pushes both images in a single step using `docker buildx bake` and [`docker-bake.hcl`](docker-bake.hcl):
+Check out the version branch:
 
-| Image | Target |
-|---|---|
-| `alaugks/apache-php:<ref>` | `production` |
-| `alaugks/apache-php:<ref>-xdebug` | `xdebug` |
+```bash
+git checkout <major>.<minor>
+```
 
-`<ref>` is the branch or tag the workflow is run on. Both targets are built for `linux/amd64` and `linux/arm64`.
+Build `alaugks/apache-php:local`:
 
-`docker-bake.hcl` uses the GitHub Actions cache and is therefore meant for CI. Use `./build-local.sh` for local builds.
+```bash
+./build-local.sh
+```
+
+Build `alaugks/apache-php:local-xdebug`:
+
+```bash
+./build-local.sh --with-xdebug
+```
+
+Build `alaugks/apache-php:<PHPVersion>`:
+
+```bash
+./build-local.sh --tag <PHPVersion>
+```
+
+Build `alaugks/apache-php:<PHPVersion>-xdebug`:
+
+```bash
+./build-local.sh --tag <PHPVersion> --with-xdebug
+```
+
+Show all options:
+
+```bash
+./build-local.sh --help
+```
 
 ## Docker Compose Example
+
+The examples use the locally built images `alaugks/apache-php:local` and `alaugks/apache-php:local-xdebug` (see [Local Build Script](#local-build-script)). To use a published image instead, replace the tag with one from [VERSIONS.md](VERSIONS.md).
 
 ### Production (without XDebug)
 
@@ -80,7 +112,7 @@ The GitHub Actions workflow `Push Image` (manual trigger, `workflow_dispatch`) b
 services:
   php:
     container_name: your_projekt
-    image: alaugks/apache-php:8.1.34-v1.0
+    image: alaugks/apache-php:local
     volumes:
       - ./app:/var/www/app
     ports:
@@ -95,7 +127,7 @@ services:
 services:
   php:
     container_name: your_projekt_local
-    image: alaugks/apache-php:8.1.34-v1.0-xdebug
+    image: alaugks/apache-php:local-xdebug
     volumes:
       - ./app:/var/www/app
     ports:
@@ -145,7 +177,7 @@ Mount your own vhost file over the default one:
 ```yaml
 services:
   php:
-    image: alaugks/apache-php:8.1.34
+    image: alaugks/apache-php:local
     volumes:
       - ./app:/var/www/app
       - ./my-vhost.conf:/etc/apache2/sites-available/000-default.conf:ro
@@ -183,7 +215,7 @@ ServerTokens Prod
 Additional modules can be enabled in a derived image:
 
 ```dockerfile
-FROM alaugks/apache-php:8.1.34
+FROM alaugks/apache-php:local
 RUN a2enmod headers expires
 ```
 
@@ -207,7 +239,7 @@ date.timezone = Europe/Berlin
 To start from one of the templates shipped with PHP (`php.ini-production` or `php.ini-development`), use a derived image:
 
 ```dockerfile
-FROM alaugks/apache-php:8.1.34
+FROM alaugks/apache-php:local
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 ```
 
@@ -215,7 +247,7 @@ Settings can be checked with `docker exec <container> php -i | grep <setting>` o
 
 ### XDebug
 
-Only in the `-xdebug` image. The defaults in `xdebug.ini`:
+Only in the `-xdebug` image. Xdebug works for web requests to the PHP application as well as for PHP CLI scripts (e.g. PHPUnit) run inside the Docker container (e.g. `docker exec`/`docker compose run`). The defaults in `xdebug.ini`:
 
 ```ini
 xdebug.mode=debug,develop,coverage
