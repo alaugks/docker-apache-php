@@ -52,19 +52,55 @@ docker compose -f docker-compose.yml up -d --build
 
 ### Local Build Script
 
-The PHP version is defined by the `FROM` line of the [`Dockerfile`](Dockerfile), so check out the matching version branch `<major>.<minor>` first. `--tag` only names the image; replace `<PHPVersion>` with the version of that branch.
+The PHP version is defined by the `FROM` line of the [`Dockerfile`](Dockerfile), so check out the matching version branch `<major>.<minor>` first. `--tag` only names the image; replace `<PHPVersion>` with the version of that branch. Without `--tag`, the default tag `local` is used: `alaugks/apache-php:local`, or `alaugks/apache-php:local-xdebug` with `--with-xdebug`.
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/alaugks/docker-apache-php.git
+```
+
+Change into the project directory:
+
+```bash
 cd docker-apache-php
+```
+
+Check out the version branch:
+
+```bash
 git checkout <major>.<minor>
+```
+
+Build `alaugks/apache-php:local`:
+
+```bash
 ./build-local.sh
+```
+
+Build `alaugks/apache-php:local-xdebug`:
+
+```bash
 ./build-local.sh --with-xdebug
+```
+
+Build `alaugks/apache-php:<PHPVersion>`:
+
+```bash
 ./build-local.sh --tag <PHPVersion>
+```
+
+Build `alaugks/apache-php:<PHPVersion>-xdebug`:
+
+```bash
 ./build-local.sh --tag <PHPVersion> --with-xdebug
 ```
 
-Run `./build-local.sh --help` for all options.
+Show all options:
+
+```bash
+./build-local.sh --help
+```
 
 ## Docker Compose Example
 
