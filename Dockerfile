@@ -1,4 +1,4 @@
-FROM php:8.2.36-apache@sha256:832428a7cc89ea5c54e8b23e041809e1fe0e14cfcd605b287505d0bd721b658c AS base
+FROM php:8.2.36-apache@sha256:b984866993ba8189f1df9f4fc4a09be9ad7603fd27b20e42a693c830f751f98d AS base
 
 SHELL ["/bin/bash", "-c"]
 
