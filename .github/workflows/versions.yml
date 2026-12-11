@@ -23,7 +23,7 @@ jobs:
           BASE_REF: ${{github.event.pull_request.base.ref}}
         run: |
           if [ "$REF_TYPE" = "tag" ]; then
-            ref=$(cut -d. -f1,2 <<<"$REF_NAME") # 8.5.13-v1.0 -> 8.5
+            ref=$(cut -d. -f1,2 <<<"$REF_NAME") # 8.6.0-v1.0 -> 8.6
           else
             ref="$BASE_REF" # merged PR: target branch, otherwise empty (default)
           fi

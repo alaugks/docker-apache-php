@@ -1,4 +1,4 @@
-FROM php:8.5.13-apache@sha256:256c25149bca6639f538ece3c5dda90684409227dec546b87ca174950569b8f1 AS base
+FROM php:8.6.0-apache@sha256:17e914da4f48db2a395f3a9e69206cd311b2d8dfdebc802477a31a69a246ecff AS base
 
 SHELL ["/bin/bash", "-c"]
 
@@ -23,13 +23,21 @@ RUN apt-get --allow-releaseinfo-change update --fix-missing \
         libpng-dev \
         zlib1g-dev \
         libicu-dev \
+        libonig-dev \
     && rm -rf /var/lib/apt/lists/*
 
 ### COMPOSER
 RUN curl -fsSL -o /usr/local/bin/composer https://raw.githubusercontent.com/composer/getcomposer.org/ef2ebcfdd80b3ca949aafa5c0e8d281755ab2442/web/download/2.10.3/composer.phar \
     && chmod +x /usr/local/bin/composer
 
-### PHP extensions (zip, pdo, pdo_mysql, mysqli, gd, intl, exif, imagick, redis)
+### PIE (PHP Installer for Extensions, replaces PECL which is not part of the PHP 8.6 image)
+RUN curl -fsSL -o /usr/local/bin/pie https://github.com/php/pie/releases/download/1.6.4/pie.phar \
+    && echo "16e87b4e3870dc3045690afaf0b6833dab4af23b418cebd121aedb96ffe1946d  /usr/local/bin/pie" | sha256sum -c - \
+    && chmod +x /usr/local/bin/pie
+
+### PHP extensions (zip, pdo, pdo_mysql, mysqli, gd, intl, exif, mbstring)
+### mbstring is no longer part of the php:8.6 base image.
+### TODO: imagick and redis are missing, no stable release supports PHP 8.6 yet. Install with `pie install` once available.
 RUN docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" \
         zip \
@@ -39,9 +47,7 @@ RUN docker-php-ext-configure gd --with-jpeg --with-webp \
         gd \
         intl \
         exif \
-    && pecl install imagick redis \
-    && docker-php-ext-enable imagick redis \
-    && rm -rf /tmp/pear
+        mbstring
 
 ########################################################################################################################
 # < Global + PHP
@@ -83,7 +89,7 @@ FROM base AS xdebug
 RUN touch /tmp/xdebug.log \
     && chown www-data:www-data /tmp/xdebug.log \
     && chmod 755 /tmp/xdebug.log \
-    && pecl install xdebug-3.5.3 \
+    && pie install --skip-enable-extension xdebug/xdebug:3.6.0alpha1 \
     && { \
         echo "zend_extension=$(find /usr/local/lib/php/extensions/ -name xdebug.so)"; \
         echo "xdebug.mode=debug,develop,coverage"; \
@@ -91,7 +97,7 @@ RUN touch /tmp/xdebug.log \
         echo "xdebug.start_with_request=yes"; \
         echo "xdebug.log=/tmp/xdebug.log"; \
     } > /usr/local/etc/php/conf.d/xdebug.ini \
-    && rm -rf /tmp/pear
+    && rm -rf /root/.pie
 
 ########################################################################################################################
 # < Target: xdebug

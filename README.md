@@ -9,6 +9,7 @@ Not every PHP version is published on Docker Hub. Check out the version branch y
 ## Table of Contents
 
 - [PHP Modules](#php-modules)
+- [TODO (PHP 8.6)](#todo-php-86)
 - [Build](#build)
   - [Build without XDebug](#build-without-xdebug)
   - [Local Build Script](#local-build-script)
@@ -28,7 +29,15 @@ Not every PHP version is published on Docker Hub. Check out the version branch y
 
 ## PHP Modules
 
-Core, ctype, curl, date, dom, exif, fileinfo, filter, gd, hash, iconv, imagick, intl, json, libxml, mbstring, mysqli, mysqlnd, openssl, pcre, PDO, pdo_mysql, pdo_sqlite, Phar, posix, random, readline, redis, Reflection, session, SimpleXML, sodium, SPL, sqlite3, standard, tokenizer, xml, xmlreader, xmlwriter, zip, zlib
+Core, ctype, curl, date, dom, exif, fileinfo, filter, gd, hash, iconv, intl, json, libxml, mbstring, mysqli, mysqlnd, openssl, pcre, PDO, pdo_mysql, pdo_sqlite, Phar, posix, random, readline, Reflection, session, SimpleXML, sodium, SPL, sqlite3, standard, tokenizer, xml, xmlreader, xmlwriter, zip, zlib
+
+## TODO (PHP 8.6)
+
+Still missing on this branch, because there is no stable release for PHP 8.6 yet. Extensions are installed with [PIE](https://github.com/php/pie), the `php:8.6` image no longer ships `pecl`.
+
+- `imagick`: missing, no stable release for PHP 8.6 yet (3.8.1 does not build). Install with `pie install imagick/imagick:<version>` once a stable release is available. Alternative: `gd` (already installed).
+- `redis`: missing, no stable release for PHP 8.6 yet (only release candidates `6.4.0RC*`). Install with `pie install phpredis/phpredis:<version>` once 6.4.0 is released.
+- `xdebug`: only the `xdebug` image has it, as pre-release `3.6.0alpha1`, because no stable release for PHP 8.6 yet. Switch to the stable 3.6.x release. The `production` image is not affected.
 
 ## Build
 
