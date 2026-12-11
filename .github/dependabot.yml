@@ -1,5 +1,24 @@
 version: 2
 updates:
+
+  # Branch 8.6: only PHP 8.6.x
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "8.6"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    target-branch: "8.6"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 0
+    ignore:
+      - dependency-name: "php"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
   # Branch 8.5 (Default): only PHP 8.5.x
   - package-ecosystem: "github-actions"
     directory: "/"
