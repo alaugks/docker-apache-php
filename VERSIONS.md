@@ -6,10 +6,11 @@ PHP versions in the Dockerfile of a branch without an image on Docker Hub. To bu
 
 | PHP version | Branch |
 |-------------|--------|
-| `8.5.13` | [`8.5`](https://github.com/alaugks/docker-apache-php/tree/8.5) |
-| `8.4.28` | [`8.4`](https://github.com/alaugks/docker-apache-php/tree/8.4) |
-| `8.3.37` | [`8.3`](https://github.com/alaugks/docker-apache-php/tree/8.3) |
-| `8.2.36` | [`8.2`](https://github.com/alaugks/docker-apache-php/tree/8.2) |
+| `8.6.0` | [`8.6`](https://github.com/alaugks/docker-apache-php/tree/8.6) |
+| `8.5.14` | [`8.5`](https://github.com/alaugks/docker-apache-php/tree/8.5) |
+| `8.4.29` | [`8.4`](https://github.com/alaugks/docker-apache-php/tree/8.4) |
+| `8.3.38` | [`8.3`](https://github.com/alaugks/docker-apache-php/tree/8.3) |
+| `8.2.37` | [`8.2`](https://github.com/alaugks/docker-apache-php/tree/8.2) |
 
 ## Release (Docker Hub)
 
